@@ -1,4 +1,4 @@
-﻿const express  = require('express');
+const express  = require('express');
 const rateLimit = require('express-rate-limit');
 const { body, param, query, validationResult } = require('express-validator');
 const supabase = require('../lib/supabase');
@@ -50,8 +50,9 @@ router.get('/marketplace/meta', async (req, res, next) => {
   try {
     const { data: clinics, error } = await supabase
       .from('clinics')
-      .select('city, area, specialties, services_offered')
-      .eq('is_active', true);
+      .select('city, area, specialties, services_offered, appointment_settings')
+      .eq('is_active', true)
+      .eq('is_marketplace_listed', true);
 
     if (error) throw error;
 
@@ -65,6 +66,10 @@ router.get('/marketplace/meta', async (req, res, next) => {
         citiesSet.add(c.city);
         if (!areasByCity[c.city]) areasByCity[c.city] = new Set();
         if (c.area) areasByCity[c.city].add(c.area);
+        const served = c.appointment_settings?.areas_served;
+        if (Array.isArray(served)) {
+          served.forEach(a => { if (a) areasByCity[c.city].add(a); });
+        }
       }
       if (Array.isArray(c.specialties)) {
         c.specialties.forEach(s => specialtiesSet.add(s));
@@ -93,6 +98,57 @@ router.get('/marketplace/meta', async (req, res, next) => {
     next(err);
   }
 });
+
+const SEARCH_STOP_WORDS = new Set([
+  'in', 'at', 'on', 'of', 'for', 'and', 'or', 'the', 'to', 'by', 'with', 'from', 'near', 'a', 'an'
+]);
+
+function buildClinicSearchText(c) {
+  const appt = (c.appointment_settings && typeof c.appointment_settings === 'object') ? c.appointment_settings : {};
+  const parts = [
+    c.name,
+    c.owner_name,
+    c.address,
+    c.area,
+    c.city,
+    c.pincode,
+    c.booking_slug,
+    c.about,
+    appt.state,
+    appt.website,
+    ...(Array.isArray(c.specialties) ? c.specialties : []),
+    ...(Array.isArray(c.amenities) ? c.amenities : []),
+    ...(Array.isArray(appt.areas_served) ? appt.areas_served : []),
+    ...(Array.isArray(appt.seo_keywords) ? appt.seo_keywords : []),
+    ...(Array.isArray(c.services_offered)
+      ? c.services_offered.flatMap(s => [s?.name, s?.category, s?.description])
+      : [])
+  ];
+  return parts.filter(Boolean).join(' ').toLowerCase();
+}
+
+function scoreClinicSearch(clinic, rawQuery) {
+  const qLower = String(rawQuery || '').trim().toLowerCase();
+  if (!qLower) return 1;
+
+  const haystack = buildClinicSearchText(clinic);
+  if (haystack.includes(qLower)) return 100;
+
+  const rawTokens = qLower.split(/[\s,;|/+-]+/).map(t => t.trim()).filter(t => t.length >= 2);
+  if (rawTokens.length === 0) return haystack.includes(qLower) ? 10 : 0;
+
+  const meaningful = rawTokens.filter(t => !SEARCH_STOP_WORDS.has(t));
+  const tokens = meaningful.length > 0 ? meaningful : rawTokens;
+
+  let matched = 0;
+  for (const tok of tokens) {
+    if (haystack.includes(tok)) matched++;
+  }
+
+  if (matched === tokens.length) return 60 + matched;
+  if (tokens.length >= 4 && matched >= Math.ceil(tokens.length * 0.6)) return 20 + matched;
+  return 0;
+}
 
 // ── GET /api/public/clinics ───────────────────────────────────────────────────
 // Marketplace listing with search, multi-faceted filtering, and sorting
@@ -128,7 +184,7 @@ router.get('/clinics', [
 
     let queryBuilder = supabase
       .from('clinics')
-      .select('*', { count: 'exact' })
+      .select('*')
       .eq('is_active', true)
       .eq('is_marketplace_listed', true);
 
@@ -152,12 +208,6 @@ router.get('/clinics', [
       queryBuilder = queryBuilder.eq('is_featured', true);
     }
 
-    if (q) {
-      queryBuilder = queryBuilder.or(
-        `name.ilike.%${q}%,owner_name.ilike.%${q}%,city.ilike.%${q}%,area.ilike.%${q}%,about.ilike.%${q}%`
-      );
-    }
-
     // Apply sorting
     if (sort === 'rating') {
       queryBuilder = queryBuilder.order('rating', { ascending: false });
@@ -170,13 +220,19 @@ router.get('/clinics', [
       queryBuilder = queryBuilder.order('is_featured', { ascending: false }).order('rating', { ascending: false });
     }
 
-    const offset = (Number(page) - 1) * Number(limit);
-    queryBuilder = queryBuilder.range(offset, offset + Number(limit) - 1);
-
-    let { data: clinics, error, count } = await queryBuilder;
+    let { data: clinics, error } = await queryBuilder;
     if (error) throw error;
 
     clinics = clinics || [];
+
+    // Tokenized multi-field keyword search (name, doctor, address, area, city, pincode, services, specialties, seo_keywords)
+    if (q && q.trim()) {
+      clinics = clinics
+        .map(c => ({ clinic: c, score: scoreClinicSearch(c, q) }))
+        .filter(item => item.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map(item => item.clinic);
+    }
 
     // Filter in-memory for JSON array fields if service / specialty is supplied
     if (service && service !== 'all') {
@@ -184,12 +240,16 @@ router.get('/clinics', [
       clinics = clinics.filter(c => {
         const hasService = Array.isArray(c.services_offered) && c.services_offered.some(srv =>
           (srv.name && srv.name.toLowerCase().includes(sLower)) ||
-          (srv.category && srv.category.toLowerCase().includes(sLower))
+          (srv.category && srv.category.toLowerCase().includes(sLower)) ||
+          (srv.description && srv.description.toLowerCase().includes(sLower))
         );
         const hasSpec = Array.isArray(c.specialties) && c.specialties.some(sp =>
           sp.toLowerCase().includes(sLower)
         );
-        return hasService || hasSpec;
+        const hasKw = Array.isArray(c.appointment_settings?.seo_keywords) && c.appointment_settings.seo_keywords.some(kw =>
+          String(kw).toLowerCase().includes(sLower)
+        );
+        return hasService || hasSpec || hasKw;
       });
     }
 
@@ -200,12 +260,20 @@ router.get('/clinics', [
       );
     }
 
-    // Format clinic cards with next available slot hint and starting price
-    const enriched = clinics.map(c => {
+    const totalMatched = clinics.length;
+    const pageNum = Number(page);
+    const limitNum = Number(limit);
+    const offset = (pageNum - 1) * limitNum;
+    const pagedClinics = clinics.slice(offset, offset + limitNum);
+
+    // Format clinic cards with public contact/listing info (no booking requirement for listing-only)
+    const enriched = pagedClinics.map(c => {
       const services = Array.isArray(c.services_offered) ? c.services_offered : [];
-      const minPrice = services.length > 0
-        ? Math.min(...services.filter(s => s.price).map(s => Number(s.price)))
+      const pricedServices = services.filter(s => s.price && Number(s.price) > 0);
+      const minPrice = pricedServices.length > 0
+        ? Math.min(...pricedServices.map(s => Number(s.price)))
         : null;
+      const apptSettings = (c.appointment_settings && typeof c.appointment_settings === 'object') ? c.appointment_settings : {};
 
       return {
         id: c.id,
@@ -216,6 +284,7 @@ router.get('/clinics', [
         city: c.city || null,
         area: c.area || null,
         pincode: c.pincode,
+        state: apptSettings.state || null,
         rating: c.rating && Number(c.rating) > 0 ? Number(c.rating) : null,
         review_count: c.review_count && Number(c.review_count) > 0 ? Number(c.review_count) : null,
         booking_slug: c.booking_slug,
@@ -230,15 +299,22 @@ router.get('/clinics', [
         price_range: c.price_range || null,
         is_verified: c.is_verified === true,
         is_featured: c.is_featured === true,
+        is_listing_only: apptSettings.listing_only === true,
+        website: apptSettings.website || null,
+        whatsapp_url: apptSettings.whatsapp_url || null,
+        google_maps_url: apptSettings.google_maps_url || null,
+        social_links: Array.isArray(apptSettings.social_links) ? apptSettings.social_links : [],
+        areas_served: Array.isArray(apptSettings.areas_served) ? apptSettings.areas_served : [],
+        seo_keywords: Array.isArray(apptSettings.seo_keywords) ? apptSettings.seo_keywords : [],
         amenities: c.amenities || []
       };
     });
 
     res.json({
       clinics: enriched,
-      total: count || enriched.length,
-      page: Number(page),
-      limit: Number(limit)
+      total: totalMatched,
+      page: pageNum,
+      limit: limitNum
     });
   } catch (err) {
     next(err);
@@ -275,6 +351,8 @@ async function handleSingleClinic(req, res, next) {
       .eq('clinic_id', clinic.id)
       .eq('is_active', true);
 
+    const apptSettings = (clinic.appointment_settings && typeof clinic.appointment_settings === 'object') ? clinic.appointment_settings : {};
+
     // Only expose non-sensitive public fields (no owner_id, email, subscription_plan, or secrets)
     res.json({
       clinic: {
@@ -301,6 +379,15 @@ async function handleSingleClinic(req, res, next) {
         is_featured: clinic.is_featured === true,
         is_active: clinic.is_active === true,
         is_marketplace_listed: clinic.is_marketplace_listed === true,
+        is_listing_only: apptSettings.listing_only === true,
+        state: apptSettings.state || null,
+        website: apptSettings.website || null,
+        whatsapp_url: apptSettings.whatsapp_url || null,
+        google_maps_url: apptSettings.google_maps_url || null,
+        social_links: Array.isArray(apptSettings.social_links) ? apptSettings.social_links : [],
+        areas_served: Array.isArray(apptSettings.areas_served) ? apptSettings.areas_served : [],
+        seo_keywords: Array.isArray(apptSettings.seo_keywords) ? apptSettings.seo_keywords : [],
+        faqs: Array.isArray(apptSettings.faqs) ? apptSettings.faqs : [],
         amenities: clinic.amenities || [],
         staff: (staff || []).map(s => ({
           id: s.id,
@@ -387,6 +474,16 @@ router.get('/availability', availabilityLimiter, [
       .eq('id', clinic_id)
       .single();
 
+    if (clinic?.appointment_settings?.listing_only === true) {
+      return res.json({
+        listing_only: true,
+        booked_times: [],
+        total_booked: 0,
+        max_per_day: 0,
+        is_day_full: false
+      });
+    }
+
     const maxPerDay = clinic?.appointment_settings?.max_bookings_per_day || 20;
 
     const { data: appts, error } = await supabase
@@ -459,6 +556,12 @@ router.post('/book', bookingLimiter, [
       .select('appointment_settings, name, email, phone')
       .eq('id', clinic_id)
       .single();
+
+    if (clinic?.appointment_settings?.listing_only === true) {
+      return res.status(400).json({
+        error: `This clinic is listed for directory discovery only. Please contact ${clinic.name} directly${clinic.phone ? ' at ' + clinic.phone : ''}.`
+      });
+    }
 
     const maxPerDay = clinic?.appointment_settings?.max_bookings_per_day || 20;
     const autoApprove = clinic?.appointment_settings?.auto_approve === true;

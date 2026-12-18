@@ -620,14 +620,31 @@
 
         const clinicLocation = [clinic.area, clinic.city].filter(Boolean).join(', ');
         const locationSuffix = clinicLocation ? ` in ${clinicLocation}` : '';
-        const pageTitle = `${clinic.name} – Dental Clinic${locationSuffix} | DentalSmart`;
+        const pageTitle = clinic.is_listing_only
+          ? `${clinic.name}${locationSuffix} | Dentist & Dental Clinic | DentalSmart`
+          : `${clinic.name} – Dental Clinic${locationSuffix} | DentalSmart`;
         document.title = pageTitle;
-        const metaDescText = clinic.about && clinic.about.trim().length > 10
-          ? `${clinic.name}${locationSuffix}: ${clinic.about}`.slice(0, 160)
-          : `Book an appointment at ${clinic.name}${locationSuffix}. View clinic profile, dental treatments, timings, and fees on DentalSmart.`;
+        const rawAbout = (clinic.about || '').trim();
+        const rawMetaDesc = rawAbout.length > 10
+          ? (rawAbout.toLowerCase().startsWith((clinic.name || '').toLowerCase())
+              ? rawAbout
+              : `${clinic.name}${locationSuffix}: ${rawAbout}`)
+          : (clinic.is_listing_only
+              ? `${clinic.name}${locationSuffix}. View clinic address, contact details, timings, dental services, and official website on DentalSmart.`
+              : `Book an appointment at ${clinic.name}${locationSuffix}. View clinic profile, dental treatments, timings, and fees on DentalSmart.`);
+        const metaDescText = rawMetaDesc.length > 158
+          ? rawMetaDesc.slice(0, 155).replace(/\s+\S*$/, '') + '...'
+          : rawMetaDesc;
 
         const descEl = document.querySelector('meta[name="description"]');
         if (descEl) descEl.content = metaDescText;
+
+        if (Array.isArray(clinic.seo_keywords) && clinic.seo_keywords.length > 0) {
+          let kwMeta = document.querySelector('meta[name="keywords"]') || document.createElement('meta');
+          kwMeta.name = 'keywords';
+          kwMeta.content = clinic.seo_keywords.join(', ');
+          document.head.appendChild(kwMeta);
+        }
 
         const ogTitleEl = document.querySelector('meta[property="og:title"]');
         if (ogTitleEl) ogTitleEl.content = pageTitle;
@@ -645,14 +662,14 @@
             "@context": "https://schema.org",
             "@type": "Dentist",
             "name": clinic.name,
-            "description": metaDescText,
+            "description": rawAbout || metaDescText,
             "url": clinicUrl,
-            "image": clinic.cover_image || 'https://www.dentalsmart.tech/assets/clinic-fallback.png',
+            "image": (Array.isArray(clinic.images) && clinic.images.length > 0) ? clinic.images : (clinic.cover_image || 'https://www.dentalsmart.tech/assets/clinic-fallback.png'),
             "address": {
               "@type": "PostalAddress",
               "streetAddress": clinic.address || "",
               "addressLocality": clinic.city || "",
-              "addressRegion": clinic.city || "",
+              "addressRegion": clinic.state || clinic.city || "",
               "postalCode": clinic.pincode || "",
               "addressCountry": "IN"
             }
@@ -661,6 +678,11 @@
           if (clinic.phone) ldJson.telephone = clinic.phone;
           if (clinic.timings) ldJson.openingHours = clinic.timings;
           if (clinic.price_range) ldJson.priceRange = clinic.price_range;
+          if (Array.isArray(clinic.specialties) && clinic.specialties.length > 0) ldJson.medicalSpecialty = clinic.specialties;
+          if (Array.isArray(clinic.areas_served) && clinic.areas_served.length > 0) ldJson.areaServed = clinic.areas_served;
+          if (Array.isArray(clinic.seo_keywords) && clinic.seo_keywords.length > 0) ldJson.keywords = clinic.seo_keywords.join(', ');
+          const sameAs = [clinic.website, ...(Array.isArray(clinic.social_links) ? clinic.social_links : []), clinic.google_maps_url].filter(Boolean);
+          if (sameAs.length > 0) ldJson.sameAs = sameAs;
           if (clinic.rating && Number(clinic.rating) > 0 && clinic.review_count && Number(clinic.review_count) > 0) {
             ldJson.aggregateRating = {
               "@type": "AggregateRating",
@@ -715,6 +737,10 @@
         const imgList = Array.isArray(clinic.images) && clinic.images.length > 0 ? clinic.images : [cover];
         if (imgList.length > 0 && imgList[0]) {
           document.getElementById('imgMain').src = imgList[0];
+          if (imgList[1]) document.getElementById('img2').src = imgList[1];
+          else document.getElementById('img2').parentElement.style.display = 'none';
+          if (imgList[2]) document.getElementById('img3').src = imgList[2];
+          else document.getElementById('img3').parentElement.style.display = 'none';
           document.getElementById('galleryGrid').style.display = 'grid';
         }
 
@@ -730,13 +756,15 @@
             <div class="treatment-item">
               <div class="treatment-info">
                 <h4>${esc(s.name)}</h4>
-                <span>${esc(s.category || 'Dental Care')} ${s.duration ? `&bull; Approx. ${esc(s.duration)}` : ''}</span>
+                <span>${esc(s.category || 'Dental Care')}${s.description ? ` &bull; ${esc(s.description)}` : ''}${s.duration ? ` &bull; Approx. ${esc(s.duration)}` : ''}</span>
               </div>
               <div class="treatment-price-action">
-                <div class="treatment-price">${s.price ? `₹${Number(s.price).toLocaleString('en-IN')}` : 'Consultation'}</div>
-                <a href="./book.html?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}&service=${encodeURIComponent(s.name)}" class="btn-book-service">
-                  Book Slot
-                </a>
+                <div class="treatment-price" style="font-size:${s.price ? '1.1rem' : '0.88rem'}; color:${s.price ? '#0f172a' : '#2563eb'};">
+                  ${s.price ? `₹${Number(s.price).toLocaleString('en-IN')}` : (clinic.is_listing_only ? 'Available at Clinic' : 'Consultation')}
+                </div>
+                ${clinic.is_listing_only
+                  ? ''
+                  : `<a href="./book.html?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}&service=${encodeURIComponent(s.name)}" class="btn-book-service">Book Slot</a>`}
               </div>
             </div>
           `).join('');
@@ -749,18 +777,72 @@
             document.getElementById('cardPriceFrom').textContent = `From ₹${minPrice.toLocaleString('en-IN')}`;
           }
         } else {
-          document.getElementById('treatmentsList').innerHTML = '<p style="color:#64748b; font-size:0.9rem; padding: 1rem 0;">Direct consultations and treatments available. Select consultation to book.</p>';
+          document.getElementById('treatmentsList').innerHTML = clinic.is_listing_only
+            ? '<p style="color:#64748b; font-size:0.9rem; padding: 1rem 0;">Contact the clinic directly for dental consultation and treatment details.</p>'
+            : '<p style="color:#64748b; font-size:0.9rem; padding: 1rem 0;">Direct consultations and treatments available. Select consultation to book.</p>';
           selectEl.innerHTML = '<option value="Consultation">General Consultation</option>';
+        }
+
+        // Extra SEO blocks (Areas Served, FAQs, 30 Popular Search Keywords) for listing-only / enriched profiles
+        const leftCol = document.querySelector('.detail-left-content');
+        if (leftCol) {
+          if (Array.isArray(clinic.areas_served) && clinic.areas_served.length > 0) {
+            const card = document.createElement('div');
+            card.className = 'content-card';
+            card.innerHTML = `<h2 class="card-heading">Areas &amp; Localities Served</h2><div class="amenities-wrap">${clinic.areas_served.map(a => `<a href="./clinics.html?q=${encodeURIComponent(a)}" class="amenity-pill" style="text-decoration:none;">${esc(a)}</a>`).join('')}</div>`;
+            leftCol.appendChild(card);
+          }
+          if (Array.isArray(clinic.faqs) && clinic.faqs.length > 0) {
+            const card = document.createElement('div');
+            card.className = 'content-card';
+            card.innerHTML = `<h2 class="card-heading">Frequently Asked Questions</h2><div style="display:flex; flex-direction:column; gap:1rem;">${clinic.faqs.map(f => `<div style="border-bottom:1px solid #f1f5f9; padding-bottom:0.85rem;"><h3 style="font-size:0.98rem; font-weight:700; color:#0f172a; margin-bottom:0.35rem;">${esc(f.q)}</h3><p style="font-size:0.88rem; color:#475569; line-height:1.6; margin:0;">${esc(f.a)}</p></div>`).join('')}</div>`;
+            leftCol.appendChild(card);
+          }
+          if (Array.isArray(clinic.seo_keywords) && clinic.seo_keywords.length > 0) {
+            const card = document.createElement('div');
+            card.className = 'content-card';
+            card.innerHTML = `<h2 class="card-heading">Popular Searches &amp; Treatments</h2><div class="amenities-wrap">${clinic.seo_keywords.map(kw => `<a href="./clinics.html?q=${encodeURIComponent(kw)}" class="amenity-pill" style="text-decoration:none; color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe;">${esc(kw)}</a>`).join('')}</div>`;
+            leftCol.appendChild(card);
+          }
         }
 
         // Link button in Sticky Card
         const directBtn = document.getElementById('btnBookNowDirect');
-        function updateDirectLink() {
-          const selectedService = selectEl.value;
-          directBtn.href = `./book.html?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}${selectedService ? '&service=' + encodeURIComponent(selectedService) : ''}`;
+        if (clinic.is_listing_only) {
+          const sidebarCard = directBtn.closest('.sticky-booking-card');
+          if (sidebarCard) {
+            const socialHtml = Array.isArray(clinic.social_links) && clinic.social_links.length > 0
+              ? `<div style="display:flex; gap:0.6rem; flex-wrap:wrap; margin-top:0.75rem;">${clinic.social_links.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="flex:1; text-align:center; background:#f8fafc; color:#334155; border:1px solid #e2e8f0; padding:0.55rem 0.75rem; border-radius:8px; font-size:0.85rem; font-weight:600; text-decoration:none;">${u.includes('instagram.com') ? 'Instagram' : (u.includes('facebook.com') ? 'Facebook' : 'Social')}</a>`).join('')}</div>`
+              : '';
+            sidebarCard.innerHTML = `
+              <div class="booking-card-header">
+                <div>
+                  <span style="font-size:0.75rem; color:#64748b; font-weight:700; text-transform:uppercase;">Clinic Contact Details</span>
+                  <div style="font-size:1.3rem; font-weight:700; color:#0f172a;">Visit or Call Clinic</div>
+                </div>
+                <span class="instant-confirm-badge">Directory Listing</span>
+              </div>
+              <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:0.95rem; font-size:0.84rem; color:#475569; margin-bottom:1.1rem; display:flex; flex-direction:column; gap:0.5rem;">
+                ${clinic.phone ? `<div><strong>Phone:</strong> <a href="tel:${esc(String(clinic.phone).replace(/\s+/g, ''))}" style="color:#2563eb; text-decoration:none; font-weight:600;">${esc(clinic.phone)}</a></div>` : ''}
+                ${clinic.timings ? `<div><strong>Timings:</strong> ${esc(clinic.timings)}</div>` : ''}
+                ${addressText ? `<div><strong>Address:</strong> ${esc(addressText)}${clinic.pincode ? ' - ' + esc(clinic.pincode) : ''}</div>` : ''}
+                ${clinic.website ? `<div><strong>Website:</strong> <a href="${esc(clinic.website)}" target="_blank" rel="noopener noreferrer" style="color:#2563eb; text-decoration:none;">${esc(clinic.website.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a></div>` : ''}
+              </div>
+              ${clinic.phone ? `<a href="tel:${esc(String(clinic.phone).replace(/\s+/g, ''))}" class="btn-proceed-booking" style="margin-top:0; margin-bottom:0.7rem;">Call ${esc(clinic.phone)}</a>` : ''}
+              ${clinic.whatsapp_url ? `<a href="${esc(clinic.whatsapp_url)}" target="_blank" rel="noopener noreferrer" class="btn-proceed-booking" style="background:#16a34a; margin-top:0; margin-bottom:0.7rem;">WhatsApp Clinic</a>` : ''}
+              ${clinic.website ? `<a href="${esc(clinic.website)}" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; width:100%; background:#f1f5f9; color:#0f172a; border:1px solid #cbd5e1; padding:0.8rem; border-radius:10px; font-weight:600; font-size:0.95rem; text-decoration:none; margin-bottom:0.65rem;">Visit Official Website</a>` : ''}
+              ${clinic.google_maps_url ? `<a href="${esc(clinic.google_maps_url)}" target="_blank" rel="noopener noreferrer" style="display:flex; align-items:center; justify-content:center; width:100%; background:#ffffff; color:#2563eb; border:1px solid #bfdbfe; padding:0.75rem; border-radius:10px; font-weight:600; font-size:0.9rem; text-decoration:none;">Get Directions on Google Maps</a>` : ''}
+              ${socialHtml}
+            `;
+          }
+        } else {
+          function updateDirectLink() {
+            const selectedService = selectEl.value;
+            directBtn.href = `./book.html?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}${selectedService ? '&service=' + encodeURIComponent(selectedService) : ''}`;
+          }
+          selectEl.addEventListener('change', updateDirectLink);
+          updateDirectLink();
         }
-        selectEl.addEventListener('change', updateDirectLink);
-        updateDirectLink();
 
         // Amenities
         const amenitiesSection = document.getElementById('amenitiesSection');

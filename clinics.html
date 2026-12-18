@@ -634,12 +634,13 @@
             <span class="omni-label">City</span>
             <select class="omni-select" id="citySelect">
               <option value="all">All Cities</option>
+              <option value="Mohali">Mohali</option>
+              <option value="Chandigarh">Chandigarh</option>
               <option value="Delhi NCR">Delhi NCR</option>
               <option value="Mumbai">Mumbai</option>
               <option value="Bangalore">Bangalore</option>
               <option value="Pune">Pune</option>
               <option value="Hyderabad">Hyderabad</option>
-              <option value="Chandigarh">Chandigarh</option>
             </select>
           </div>
         </div>
@@ -651,13 +652,15 @@
             <span class="omni-label">Treatment / Specialty</span>
             <select class="omni-select" id="serviceSelect">
               <option value="all">All Treatments</option>
+              <option value="Braces">Braces &amp; Orthodontics</option>
               <option value="Root Canal">Root Canal Treatment (RCT)</option>
               <option value="Dental Implants">Dental Implants</option>
               <option value="Teeth Whitening">Teeth Whitening</option>
-              <option value="Invisible Aligners">Clear Aligners / Invisalign</option>
-              <option value="Cosmetic Dentistry">Smile Makeover & Veneers</option>
-              <option value="General">Checkup & Scaling</option>
-              <option value="Wisdom Tooth">Wisdom Tooth Extraction</option>
+              <option value="Clear Aligners">Clear Aligners / Invisalign</option>
+              <option value="Smile Makeover">Smile Makeover &amp; Veneers</option>
+              <option value="Teeth Cleaning">Checkup &amp; Scaling</option>
+              <option value="Pediatric">Pediatric Dentistry</option>
+              <option value="Wisdom Tooth">Wisdom Tooth Removal</option>
             </select>
           </div>
         </div>
@@ -688,10 +691,11 @@
       <button class="pill-btn active" data-pill="all">All Clinics</button>
       <button class="pill-btn" data-pill="featured">Featured &amp; Recommended</button>
       <button class="pill-btn" data-pill="top-rated">Top Rated (4.8+)</button>
+      <button class="pill-btn" data-service="Braces">Braces &amp; Orthodontist</button>
       <button class="pill-btn" data-service="Root Canal">Root Canal Treatment</button>
       <button class="pill-btn" data-service="Teeth Whitening">Teeth Whitening</button>
       <button class="pill-btn" data-service="Dental Implants">Dental Implants</button>
-      <button class="pill-btn" data-service="Invisible Aligners">Invisible Braces</button>
+      <button class="pill-btn" data-service="Clear Aligners">Clear Aligners</button>
     </div>
   </div>
 
@@ -770,17 +774,41 @@
       <!-- CLINICS_GRID_START -->
       <div class="clinics-grid" id="clinicsGrid">
 
-        <div style="grid-column: 1 / -1; background: white; border: 1px solid #e2e8f0; border-radius: 16px; padding: 3rem 2rem; text-align: center; max-width: 600px; margin: 2rem auto;">
-          <div style="width: 56px; height: 56px; border-radius: 50%; background: #eff6ff; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 1.25rem;">
-            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        <article class="clinic-card">
+          <div class="clinic-card-image-wrap">
+            <img src="/assets/clinic-fallback.png" alt="House of Smiles - Multispeciality Dental Clinic" class="clinic-card-image" loading="lazy" onerror="this.src='/assets/clinic-fallback.png'">
+            
           </div>
-          <h3 style="font-size: 1.35rem; font-weight: 700; color: #0f172a; margin-bottom: 0.5rem;">Dental Clinics Onboarding</h3>
-          <p style="color: #64748b; line-height: 1.6; margin-bottom: 1.75rem; font-size: 0.95rem;">
-            Dental practices are currently onboarding on DentalSmart. Are you a clinic owner or dentist? Register your practice today to accept online patient appointments.
-          </p>
-          <a href="/register.html" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-size: 0.95rem; display: inline-block;">List Your Practice</a>
-        </div>
-      
+          <div class="clinic-card-body">
+            <div>
+              <div class="clinic-top-row">
+                <div>
+                  <a href="/clinic/house-of-smiles-mohali" class="clinic-name">House of Smiles - Multispeciality Dental Clinic</a>
+                  <div class="clinic-doctor">Dr. Atul Koundel (BDS, MDS - Orthodontics)</div>
+                </div>
+              </div>
+              <div class="clinic-location">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                <span>Sector 118, Sahibzada Ajit Singh Nagar, Mohali</span>
+              </div>
+              
+              <div class="services-tags-row">
+                <span class="service-tag">Dental Consultation <strong>₹300</strong></span><span class="service-tag">Braces &amp; Orthodontic Care</span><span class="service-tag">Dental Implants</span>
+              </div>
+            </div>
+            <div class="clinic-card-footer">
+              <div class="price-starting">
+                <span class="price-label">Treatments from</span>
+                <span class="price-value">₹300</span>
+              </div>
+              <div class="card-actions">
+                <a href="/clinic/house-of-smiles-mohali" class="btn-view-profile">View Profile</a>
+                <a href="tel:+918264951569" class="btn-book-instant">Call Clinic</a>
+              </div>
+            </div>
+          </div>
+        </article>
+        
       </div>
       <!-- CLINICS_GRID_END -->
 
@@ -993,6 +1021,54 @@
     });
 
     /* ────────────────────────── Main fetch function ──────────────────── */
+    const initialPreRenderedHtml = clinicsGrid ? clinicsGrid.innerHTML : '';
+
+    function filterPreRenderedCards(onlyIfMatched = false) {
+      const temp = document.createElement('div');
+      temp.innerHTML = initialPreRenderedHtml;
+      const cards = [...temp.querySelectorAll('.clinic-card')];
+      if (!cards.length) return false;
+
+      const stopWords = new Set(['in','at','on','of','for','and','or','the','to','by','with','from','near','a','an']);
+      const qLower = (state.q || '').trim().toLowerCase();
+      const rawTokens = qLower ? qLower.split(/[\s,;|/+-]+/).filter(t => t.length >= 2) : [];
+      const meaningful = rawTokens.filter(t => !stopWords.has(t));
+      const tokens = meaningful.length > 0 ? meaningful : rawTokens;
+
+      const matched = cards.filter(card => {
+        const hay = ((card.dataset.search || '') + ' ' + card.textContent).toLowerCase();
+        if (state.city !== 'all' && !hay.includes(state.city.toLowerCase())) return false;
+        if (state.service !== 'all' && !hay.includes(state.service.toLowerCase())) return false;
+        if (tokens.length > 0) {
+          const hits = tokens.filter(t => hay.includes(t)).length;
+          if (hits < tokens.length && !(tokens.length >= 4 && hits >= Math.ceil(tokens.length * 0.6))) return false;
+        }
+        return true;
+      });
+
+      if (onlyIfMatched && !matched.length) return false;
+
+      resultsCount.innerHTML = `
+        <strong>${matched.length}</strong> Dental ${matched.length === 1 ? 'Clinic' : 'Clinics'} Found
+        <span>in ${state.city === 'all' ? 'All Locations' : state.city}</span>
+      `;
+      if (!matched.length) {
+        clinicsGrid.innerHTML = `
+          <div class="empty-state">
+            <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+              <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            </svg>
+            <h3>No dental clinics match your criteria</h3>
+            <p>Try widening your search location or clearing filters.</p>
+            <button class="btn btn-primary" onclick="document.getElementById('btnResetFilters').click()">Reset All Filters</button>
+          </div>
+        `;
+      } else {
+        clinicsGrid.innerHTML = matched.map(c => c.outerHTML).join('');
+      }
+      return true;
+    }
+
     async function fetchClinics() {
       clinicsGrid.innerHTML = `
         <div class="skeleton-card"></div>
@@ -1018,9 +1094,10 @@
 
         // Area (multiple selection)
         if (state.areas.length) {
-          clinics = clinics.filter(c =>
-            state.areas.some(a => (c.area || '').toLowerCase().includes(a.toLowerCase()))
-          );
+          clinics = clinics.filter(c => {
+            const areaText = [c.area, ...(Array.isArray(c.areas_served) ? c.areas_served : [])].filter(Boolean).join(' ').toLowerCase();
+            return state.areas.some(a => areaText.includes(a.toLowerCase()));
+          });
         }
 
         // Price range (multiple selection)
@@ -1028,9 +1105,10 @@
           clinics = clinics.filter(c => state.price_range.includes(c.price_range));
         }
 
-        // Instant booking (check amenities/settings for online booking)
+        // Instant booking (exclude listing-only clinics from online booking filter)
         if (state.instant_only) {
           clinics = clinics.filter(c =>
+            !c.is_listing_only &&
             Array.isArray(c.amenities) &&
             c.amenities.some(a => /online|instant|booking/i.test(a))
           );
@@ -1044,6 +1122,7 @@
         `;
 
         if (!clinics.length) {
+          if (filterPreRenderedCards(true)) return;
           clinicsGrid.innerHTML = `
             <div class="empty-state">
               <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
@@ -1063,6 +1142,7 @@
 
       } catch (err) {
         console.error('Error fetching clinics:', err);
+        if (filterPreRenderedCards()) return;
         clinicsGrid.innerHTML = `
           <div class="empty-state">
             <h3>Unable to load clinics</h3>
@@ -1158,7 +1238,7 @@
               <!-- Services Tags -->
               <div class="services-tags-row">
                 ${displayedTags.map(s => `
-                  <span class="service-tag">${s.name} <strong>\u20B9${Number(s.price || 500).toLocaleString('en-IN')}</strong></span>
+                  <span class="service-tag">${s.name}${s.price && Number(s.price) > 0 ? ` <strong>\u20B9${Number(s.price).toLocaleString('en-IN')}</strong>` : ''}</span>
                 `).join('')}
                 ${specialties.length > 0 && displayedTags.length < 2
                   ? `<span class="service-tag">${specialties[0]}</span>`
@@ -1181,22 +1261,28 @@
             <!-- Footer & CTA buttons -->
             <div class="clinic-card-footer">
               <div class="price-starting">
-                <span class="price-label">Treatments from</span>
-                <span class="price-value">${minPriceDisplay}</span>
+                <span class="price-label">${clinic.min_price ? 'Treatments from' : (clinic.is_listing_only ? 'Contact Clinic' : 'Consultation')}</span>
+                ${clinic.min_price ? `<span class="price-value">${minPriceDisplay}</span>` : (clinic.is_listing_only && clinic.phone ? `<span class="price-value" style="font-size:0.95rem;">${clinic.phone}</span>` : `<span class="price-value">${minPriceDisplay}</span>`)}
               </div>
               <div class="card-actions">
-                <a href="./clinic-detail.html?c=${encodeURIComponent(bookingSlug)}" class="btn-view-profile">
+                <a href="/clinic/${encodeURIComponent(bookingSlug)}" class="btn-view-profile">
                   View Profile
                 </a>
-                <a href="./book.html?c=${encodeURIComponent(bookingSlug)}" class="btn-book-instant">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
-                    <line x1="16" y1="2" x2="16" y2="6"/>
-                    <line x1="8" y1="2" x2="8" y2="6"/>
-                    <line x1="3" y1="10" x2="21" y2="10"/>
-                  </svg>
-                  Book Now
-                </a>
+                ${clinic.is_listing_only
+                  ? (clinic.phone
+                    ? `<a href="tel:${String(clinic.phone).replace(/\s+/g, '')}" class="btn-book-instant">Call Clinic</a>`
+                    : (clinic.website
+                      ? `<a href="${clinic.website}" target="_blank" rel="noopener noreferrer" class="btn-book-instant">Visit Website</a>`
+                      : `<a href="/clinic/${encodeURIComponent(bookingSlug)}" class="btn-book-instant">Contact Clinic</a>`))
+                  : `<a href="./book.html?c=${encodeURIComponent(bookingSlug)}" class="btn-book-instant">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                        <line x1="16" y1="2" x2="16" y2="6"/>
+                        <line x1="8" y1="2" x2="8" y2="6"/>
+                        <line x1="3" y1="10" x2="21" y2="10"/>
+                      </svg>
+                      Book Now
+                    </a>`}
               </div>
             </div>
           </div>

@@ -4,31 +4,30 @@
   "installCommand": "npm install",
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
-  "headers": [
+  "routes": [
     {
-      "source": "/(.*)",
-      "headers": [
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "X-XSS-Protection", "value": "1; mode=block" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
-      ]
-    }
-  ],
-  "redirects": [
-    {
-      "source": "/(.*)",
+      "src": "/(.*)",
       "has": [
         {
           "type": "host",
           "value": "smart-dental-desk.vercel.app"
         }
       ],
-      "destination": "https://www.dentalsmart.tech/$1",
-      "permanent": true
-    }
-  ],
-  "routes": [
+      "status": 308,
+      "headers": {
+        "Location": "https://www.dentalsmart.tech/$1"
+      }
+    },
+    {
+      "src": "/(.*)",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "X-XSS-Protection": "1; mode=block",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      },
+      "continue": true
+    },
     {
       "src": "^/(backend|node_modules|audit|supabase|.*\\.py|.*\\.env.*|package.*\\.json|generate_public_discovery\\.js).*",
       "status": 404,

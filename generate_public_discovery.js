@@ -389,7 +389,7 @@ function renderClinicProfileHtml(clinic) {
       <div style="display:flex; align-items:center; gap:1.25rem;">
         <a href="/clinics" style="color:#475569; text-decoration:none; font-weight:600; font-size:0.9rem;">Find Clinics</a>
         <a href="/pricing" style="color:#475569; text-decoration:none; font-weight:600; font-size:0.9rem;">Pricing</a>
-        <a href="/login.html" class="btn btn-secondary btn-sm" style="font-size:0.85rem; padding:0.4rem 0.8rem;">Clinic Login</a>
+        <a href="/login" class="btn btn-secondary btn-sm" style="font-size:0.85rem; padding:0.4rem 0.8rem;">Clinic Login</a>
       </div>
     </div>
   </header>
@@ -576,7 +576,7 @@ function renderClinicProfileHtml(clinic) {
             </div>
           </div>
 
-          <a href="/book.html?c=${encodeURIComponent(slug)}" class="btn-proceed-booking">
+          <a href="/book?c=${encodeURIComponent(slug)}" class="btn-proceed-booking">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
             Book Appointment Now
           </a>
@@ -780,7 +780,7 @@ async function run() {
                     : (appt.website
                       ? `<a href="${esc(appt.website)}" target="_blank" rel="noopener noreferrer" class="btn-book-instant">Visit Website</a>`
                       : `<a href="/clinic/${encodeURIComponent(slug)}" class="btn-book-instant">Contact Clinic</a>`))
-                  : `<a href="/book.html?c=${encodeURIComponent(slug)}" class="btn-book-instant">Book Appointment</a>`}
+                  : `<a href="/book?c=${encodeURIComponent(slug)}" class="btn-book-instant">Book Appointment</a>`}
               </div>
             </div>
           </div>
@@ -797,7 +797,7 @@ async function run() {
           <p style="color: #64748b; line-height: 1.6; margin-bottom: 1.75rem; font-size: 0.95rem;">
             Dental practices are currently onboarding on DentalSmart. Are you a clinic owner or dentist? Register your practice today to accept online patient appointments.
           </p>
-          <a href="/register.html" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-size: 0.95rem; display: inline-block;">List Your Practice</a>
+          <a href="/register" class="btn btn-primary" style="padding: 0.75rem 1.75rem; font-size: 0.95rem; display: inline-block;">List Your Practice</a>
         </div>
       `;
     }

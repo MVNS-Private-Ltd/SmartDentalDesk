@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Clinic Profile | dentalsmart</title>
 <meta name="description" content="View clinic information, available services, and request an appointment through dentalsmart.">
-  <link rel="canonical" href="https://www.dentalsmart.tech/clinic-detail.html">
+  <link rel="canonical" href="https://www.dentalsmart.tech/clinics">
   <!-- Open Graph -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="dentalsmart">
   <meta property="og:title" content="Clinic Profile | dentalsmart">
   <meta property="og:description" content="View clinic information, available services, and request an appointment through dentalsmart.">
-  <meta property="og:url" content="https://www.dentalsmart.tech/clinic-detail.html">
+  <meta property="og:url" content="https://www.dentalsmart.tech/clinics">
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Clinic Profile | dentalsmart">
   <meta name="twitter:description" content="View clinic information, available services, and request an appointment through dentalsmart.">
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content="noindex, follow">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=General+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -311,7 +311,7 @@
   <!-- HEADER -->
   <header class="site-header">
     <div class="container nav">
-      <a href="./index.html" class="brand" aria-label="dentalsmart home">
+      <a href="/" class="brand" aria-label="dentalsmart home">
         <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <rect width="32" height="32" rx="8" fill="#2563eb"/>
           <path d="M16 8c-2.8 0-5 1.9-5 4.6 0 1.7.6 2.7 1.2 3.9.7 1.4 1.4 3 1.6 6.1.1 1.4 1 2.4 2.2 2.4s2.1-1 2.2-2.4c.2-3.1.9-4.7 1.6-6.1.6-1.2 1.2-2.2 1.2-3.9C21 9.9 18.8 8 16 8Z" fill="#fff"/>
@@ -320,17 +320,17 @@
         <span class="brand-name">dentalsmart</span>
       </a>
       <nav class="nav-links" id="navLinks" aria-label="Primary">
-        <a href="./index.html">Home</a>
-        <a href="./clinics.html" style="font-weight: 700; color: #2563eb;">Find Clinics</a>
-        <a href="./index.html#how-it-works">For Dentists</a>
+        <a href="/">Home</a>
+        <a href="/clinics" style="font-weight: 700; color: #2563eb;">Find Clinics</a>
+        <a href="/#how-it-works">For Dentists</a>
         <div class="mobile-actions gap-3 mt-6">
-          <a href="./login.html" class="btn btn-secondary btn-sm">Clinic Login</a>
-          <a href="./register.html" class="btn btn-primary btn-sm">List Your Clinic</a>
+          <a href="/login" class="btn btn-secondary btn-sm">Clinic Login</a>
+          <a href="/register" class="btn btn-primary btn-sm">List Your Clinic</a>
         </div>
       </nav>
       <div class="nav-actions">
-        <a href="./login.html" class="btn btn-secondary btn-sm">Clinic Login</a>
-        <a href="./register.html" class="btn btn-primary btn-sm">List Your Clinic</a>
+        <a href="/login" class="btn btn-secondary btn-sm">Clinic Login</a>
+        <a href="/register" class="btn btn-primary btn-sm">List Your Clinic</a>
       </div>
       <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M3 12h18M3 18h18" stroke-linecap="round"/></svg>
@@ -341,9 +341,9 @@
   <div class="detail-container" id="detailContainer">
     <!-- Breadcrumb -->
     <div class="breadcrumb-nav">
-      <a href="./index.html">Home</a>
+      <a href="/">Home</a>
       <span>&rsaquo;</span>
-      <a href="./clinics.html">Clinics Directory</a>
+      <a href="/clinics">Clinics Directory</a>
       <span>&rsaquo;</span>
       <span id="bcClinicName" style="color:#0f172a; font-weight:600;">Clinic Profile</span>
     </div>
@@ -507,9 +507,9 @@
     </div>
   
     <div style="margin-top: 10px; display: flex; gap: 15px; flex-wrap: wrap;">
-      <a href="./privacy-policy.html">Privacy Policy</a>
-      <a href="./terms-of-service.html">Terms of Service</a>
-      <a href="./refund-cancellation.html">Refund Policy</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/terms-of-service">Terms of Service</a>
+      <a href="/refund-cancellation">Refund Policy</a>
     </div>
 
 </footer>
@@ -568,7 +568,7 @@
         document.getElementById('loadingPlaceholder').innerHTML = `
           <h3>No clinic specified</h3>
           <p style="color:#64748b; margin-bottom:1rem;">Please return to the directory to find a clinic.</p>
-          <a href="./clinics.html" class="btn btn-primary">Browse Clinics</a>
+          <a href="/clinics" class="btn btn-primary">Browse Clinics</a>
         `;
         return;
       }
@@ -592,8 +592,8 @@
             <h3>Clinic Profile Not Publicly Listed</h3>
             <p style="color:#64748b; margin-bottom:1.5rem;">This clinic is registered for direct appointments, but its public directory profile is not active.</p>
             <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
-              <a href="./book.html?c=${encodeURIComponent(slug)}" class="btn btn-primary">Book Directly with Clinic</a>
-              <a href="./clinics.html" class="btn btn-secondary">Browse Directory</a>
+              <a href="/book?c=${encodeURIComponent(slug)}" class="btn btn-primary">Book Directly with Clinic</a>
+              <a href="/clinics" class="btn btn-secondary">Browse Directory</a>
             </div>
           `;
           return;
@@ -764,7 +764,7 @@
                 </div>
                 ${clinic.is_listing_only
                   ? ''
-                  : `<a href="./book.html?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}&service=${encodeURIComponent(s.name)}" class="btn-book-service">Book Slot</a>`}
+                  : `<a href="/book?c=${encodeURIComponent(clinic.booking_slug || clinic.id)}&service=${encodeURIComponent(s.name)}" class="btn-book-service">Book Slot</a>`}
               </div>
             </div>
           `).join('');
@@ -789,7 +789,7 @@
           if (Array.isArray(clinic.areas_served) && clinic.areas_served.length > 0) {
             const card = document.createElement('div');
             card.className = 'content-card';
-            card.innerHTML = `<h2 class="card-heading">Areas &amp; Localities Served</h2><div class="amenities-wrap">${clinic.areas_served.map(a => `<a href="./clinics.html?q=${encodeURIComponent(a)}" class="amenity-pill" style="text-decoration:none;">${esc(a)}</a>`).join('')}</div>`;
+            card.innerHTML = `<h2 class="card-heading">Areas &amp; Localities Served</h2><div class="amenities-wrap">${clinic.areas_served.map(a => `<a href="/clinics?q=${encodeURIComponent(a)}" class="amenity-pill" style="text-decoration:none;">${esc(a)}</a>`).join('')}</div>`;
             leftCol.appendChild(card);
           }
           if (Array.isArray(clinic.faqs) && clinic.faqs.length > 0) {
@@ -801,7 +801,7 @@
           if (Array.isArray(clinic.seo_keywords) && clinic.seo_keywords.length > 0) {
             const card = document.createElement('div');
             card.className = 'content-card';
-            card.innerHTML = `<h2 class="card-heading">Popular Searches &amp; Treatments</h2><div class="amenities-wrap">${clinic.seo_keywords.map(kw => `<a href="./clinics.html?q=${encodeURIComponent(kw)}" class="amenity-pill" style="text-decoration:none; color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe;">${esc(kw)}</a>`).join('')}</div>`;
+            card.innerHTML = `<h2 class="card-heading">Popular Searches &amp; Treatments</h2><div class="amenities-wrap">${clinic.seo_keywords.map(kw => `<a href="/clinics?q=${encodeURIComponent(kw)}" class="amenity-pill" style="text-decoration:none; color:#1d4ed8; background:#eff6ff; border-color:#bfdbfe;">${esc(kw)}</a>`).join('')}</div>`;
             leftCol.appendChild(card);
           }
         }
@@ -867,7 +867,7 @@
         document.getElementById('loadingPlaceholder').innerHTML = `
           <h3>Unable to load clinic details</h3>
           <p style="color:#64748b; margin-bottom:1.5rem;">${err.message || 'The link may be invalid or expired.'}</p>
-          <a href="./clinics.html" class="btn btn-primary">Browse All Clinics</a>
+          <a href="/clinics" class="btn btn-primary">Browse All Clinics</a>
         `;
       }
     });

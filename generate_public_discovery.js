@@ -379,11 +379,7 @@ function renderClinicProfileHtml(clinic) {
   <header style="background: white; border-bottom: 1px solid #e2e8f0; padding: 1rem var(--space-6); position: sticky; top: 0; z-index: 100;">
     <div style="max-width: var(--content-wide); margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
       <a href="/" class="brand" aria-label="dentalsmart home" style="display:flex; align-items:center; gap:0.6rem; text-decoration:none; color:inherit;">
-        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <rect width="32" height="32" rx="8" fill="#2563eb"/>
-          <path d="M16 8c-2.8 0-5 1.9-5 4.6 0 1.7.6 2.7 1.2 3.9.7 1.4 1.4 3 1.6 6.1.1 1.4 1 2.4 2.2 2.4s2.1-1 2.2-2.4c.2-3.1.9-4.7 1.6-6.1.6-1.2 1.2-2.2 1.2-3.9C21 9.9 18.8 8 16 8Z" fill="#fff"/>
-          <circle cx="16" cy="13" r="1.6" fill="#2563eb"/>
-        </svg>
+        <img src="/assets/logo-mark.svg" alt="" width="32" height="32" style="display:block;flex-shrink:0;" aria-hidden="true">
         <span class="brand-name" style="font-weight:700; font-size:1.25rem;">dentalsmart</span>
       </a>
       <div style="display:flex; align-items:center; gap:1.25rem;">

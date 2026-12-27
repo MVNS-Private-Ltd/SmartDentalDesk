@@ -75,7 +75,7 @@ const CLINIC_DATA = {
   review_count: 0,
   experience_years: 9,
   price_range: '₹',
-  timings: 'Mon - Sat: 10:00 AM - 02:00 PM, 04:00 PM - 07:30 PM',
+  timings: 'Mon - Sat: 10:00 AM - 07:00 PM | Sun: By Appointment',
   cover_image: 'https://houseofsmilesmohali.com/main.jpeg',
   images: [
     'https://houseofsmilesmohali.com/main.jpeg',
@@ -85,7 +85,7 @@ const CLINIC_DATA = {
     'https://houseofsmilesmohali.com/atul.jpg'
   ],
   about:
-    'House of Smiles - Multispeciality Dental Clinic in Sector 118, TDI Golf Link Market, Mohali is a patient-focused dental clinic dedicated to honest dentistry, transparent treatment planning, and comfort-first care for individuals and families across Mohali, Kharar, Landran, and Chandigarh. Led by Dr. Atul Koundel (MDS Orthodontist) with 9+ years of healthcare experience, 5,000+ patients treated, and 500+ orthodontic cases completed.',
+    'House of Smiles - Multispeciality Dental Clinic in Sector 118, TDI Golf Link Market, Mohali is a patient-focused dental clinic dedicated to honest dentistry, transparent treatment planning, and comfort-first care for individuals and families across Mohali, Kharar, Landran, and Chandigarh. Led by Dr. Atul Koundel (MDS Orthodontist) with 9+ years of healthcare experience, 5,000+ patients treated, and 500+ orthodontic cases completed. Official website: www.houseofsmilesmohali.com.',
   specialties: [
     'Orthodontics & Braces',
     'Clear Aligners',
@@ -209,7 +209,7 @@ const CLINIC_DATA = {
   appointment_settings: {
     listing_only: true,
     state: 'Punjab',
-    website: 'https://houseofsmilesmohali.com/',
+    website: 'https://www.houseofsmilesmohali.com/',
     whatsapp_url: 'https://wa.me/918264951569',
     google_maps_url:
       'https://www.google.com/maps/search/?api=1&query=House+of+Smiles+-+Multispeciality+Dental+Clinic&query_place_id=ChIJm0dzbuPvDzkRL-L_mHPVIJY',
@@ -233,7 +233,7 @@ const CLINIC_DATA = {
       },
       {
         q: 'What are the clinic timings for House of Smiles Mohali?',
-        a: 'House of Smiles is open Monday to Saturday from 10:00 AM to 2:00 PM and 4:00 PM to 7:30 PM.'
+        a: 'House of Smiles is open Monday to Saturday from 10:00 AM to 7:00 PM, and on Sundays by appointment.'
       },
       {
         q: 'Who is the lead dentist at House of Smiles - Multispeciality Dental Clinic?',
@@ -245,7 +245,7 @@ const CLINIC_DATA = {
       },
       {
         q: 'How can I contact House of Smiles - Multispeciality Dental Clinic?',
-        a: 'You can contact the clinic directly by calling +91 82649 51569, messaging on WhatsApp, or visiting their official website at https://houseofsmilesmohali.com/.'
+        a: 'You can contact the clinic directly by calling +91 82649 51569, messaging on WhatsApp, or visiting our official website at www.houseofsmilesmohali.com.'
       }
     ]
   }
